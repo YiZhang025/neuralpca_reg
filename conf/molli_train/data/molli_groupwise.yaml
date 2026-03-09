@@ -1,0 +1,19 @@
+name: molli_groupwise
+ndim: 2
+
+batch_size: 1
+num_workers: 0
+shuffle: True
+transform: False
+
+train_limit_data: 1.0
+crop_size: [192, 192]
+crop_size_after_transform: [192, 192]
+load_segmentation: True
+
+train_slicing:
+val_slicing:
+
+train_name:
+train_path: './anonymous_data/molli_train'
+val_path: './anonymous_data/molli_val'

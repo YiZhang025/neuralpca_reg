@@ -1,0 +1,21 @@
+name: molli_groupwise_oneshot
+ndim: 2
+
+batch_size: 1
+num_workers: 0
+shuffle: True
+transform: False
+
+train_limit_data: 1.0
+crop_size: [384, 384]
+crop_size_after_transform: [384, 384]
+data_index: 0
+load_segmentation: True
+fitting: False
+
+train_slicing:
+val_slicing:
+
+train_name:
+train_path: './anonymous_data/oneshot_stone'
+val_path: './anonymous_data/oneshot_stone'

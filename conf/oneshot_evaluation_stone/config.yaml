@@ -1,0 +1,31 @@
+# @package _global_
+defaults:
+  - data: molli_groupwise_oneshot
+  - network: vm
+  - mapping_network: t1mapping
+  - loss: nmi
+  - training: training
+
+metric_groups: ["disp_metrics", "image_metrics", "group_seg_metrics"]
+hparam_metrics: ["total_loss", "negative_det_J", "rmse_image", "sim_loss", "reg_loss", "rmse_image"]
+
+precision: 32
+gpu: 0
+
+experiment_root: './results'
+run_dir: 'oneshot_stone'
+register_save_path: ${experiment_root}/${run_dir}/
+
+hydra:
+  run:
+    dir: ${experiment_root}/${run_dir}/${data.data_index}_${loss.sim_loss.type}_${loss.sim_loss.weight}_${loss.groupwise_loss.type}_${loss.groupwise_loss.weight}_${loss.cyclic_loss.type}_${loss.cyclic_loss.weight}_${loss.relax_loss.type}_${loss.relax_loss.weight}_${loss.reg_loss.type}_${loss.reg_loss.weight}_${now:%Y-%m-%d_%H-%M-%S}
+  sweep:
+    dir: ${experiment_root}/${run_dir}
+    subdir: ${hydra.job.override_dirname}/${now:%Y-%m-%d_%H-%M-%S}
+  job:
+    config:
+      override_dirname:
+        exclude_keys:
+          - run_dir
+          - gpu
+          - training.trainer.resume_from_checkpoint

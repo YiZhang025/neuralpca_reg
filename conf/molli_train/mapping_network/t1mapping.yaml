@@ -1,0 +1,10 @@
+type: t1mapping
+config:
+    ndim: ${data.ndim}
+    enc_channels: [32, 32, 32, 32, 32]
+    dec_channels: [32, 32, 32, 32]
+    out_channels: [16, 16]
+
+load_checkpoint: null
+
+template: warped_mean

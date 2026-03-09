@@ -1,0 +1,28 @@
+sim_loss:
+  type: ncc
+  weight: 10.0
+  config:
+
+reg_loss:
+  type: diffusion
+  weight: 10.0
+
+groupwise_loss:
+  type: pca
+  weight: 0.0
+
+cyclic_loss:
+  type: cyclic
+  weight: 0.15
+
+relax_loss:
+  type: relax
+  weight: 0.0
+
+
+nmi_config:
+  vmin: 0.0
+  vmax: 1.0
+  num_bins: 32
+  sample_ratio: 1
+  normalised: True

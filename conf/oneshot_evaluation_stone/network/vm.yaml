@@ -1,0 +1,10 @@
+type: voxelmorph_group_raw
+load_checkpoint: null
+config:
+    inchannel: null
+    ndim: ${data.ndim}
+    enc_channels: [32, 32, 32, 32, 32]
+    dec_channels: [32, 32, 32, 32]
+    out_channels: [32, 32]
+
+template: warped_mean
