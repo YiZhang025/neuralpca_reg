@@ -46,7 +46,7 @@ def load_model_config_from_checkpoint(checkpoint_path):
         return None
     
     try:
-        checkpoint = torch.load(checkpoint_path, map_location='cpu')
+        checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=False)
         # 尝试从checkpoint中获取配置
         if 'hyper_parameters' in checkpoint:
             return checkpoint['hyper_parameters']
@@ -114,7 +114,7 @@ def extract_metrics_from_trainer(trainer, model):
     else:
         return {}
 
-@hydra.main(config_path="conf/oneshot_evaluation_stone", config_name="config")
+@hydra.main(version_base="1.3", config_path="conf/oneshot_evaluation_stone", config_name="config")
 def main(cfg: DictConfig) -> None:
     model_dir = HydraConfig.get().run.dir
 
@@ -172,22 +172,18 @@ def main(cfg: DictConfig) -> None:
         raise ValueError(f'Network type {cfg.network.type} not recognised.')
 
     # 加载预训练模型
-    if pretrained_model_path is not None and os.path.exists(pretrained_model_path):
+    if pretrained_model_path is not None and not os.path.isfile(pretrained_model_path):
+        raise FileNotFoundError(f'Checkpoint does not exist: {pretrained_model_path}')
+    if pretrained_model_path is not None:
         print(f'加载预训练模型: {pretrained_model_path}')
-        checkpoint_state_dict = torch.load(pretrained_model_path, map_location='cuda:0')['state_dict']
+        checkpoint_state_dict = torch.load(pretrained_model_path, map_location='cpu', weights_only=False)['state_dict']
         
         new_state_dict = {}
         for k, v in checkpoint_state_dict.items():
             if k.startswith('network') or k.startswith('mapping'):
                 new_state_dict[k] = v
         
-        try:
-            model.load_state_dict(new_state_dict, strict=True)
-            print('预训练模型加载成功!')
-        except Exception as e:
-            print(f'严格加载失败，尝试非严格加载: {e}')
-            model.load_state_dict(new_state_dict, strict=False)
-            print('预训练模型非严格加载成功!')
+        model.load_state_dict(new_state_dict, strict=True)
     else:
         print('未找到预训练模型，从头开始训练')
 
@@ -203,7 +199,7 @@ def main(cfg: DictConfig) -> None:
         callbacks=[
             EarlyStopping(monitor='val_metrics/total_loss', patience=10, mode='min')
         ],
-        accelerator='auto',
+        accelerator='cpu' if cfg.gpu is None else 'auto',
         precision=cfg.precision,
         inference_mode=False,
         accumulate_grad_batches=1,
@@ -221,7 +217,9 @@ def main(cfg: DictConfig) -> None:
 
     # test the model
     print("开始测试模型...")
-    trainer.test(model)
+    final_results = trainer.test(model)
+    if final_results:
+        save_results_to_csv({"case": data_name, **final_results[0]}, csv_path)
 
     # 从log文件夹拷贝val_metrics_all_epochs.csv并重命名
     log_dir = model_dir

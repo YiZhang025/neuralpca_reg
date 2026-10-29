@@ -120,20 +120,20 @@ def normalise_intensity(x,
         # todo: clipping not supported at the moment (requires Pytorch version of the np.percentile()
 
         # Normalise meanstd
-        if mode is "meanstd":
+        if mode == "meanstd":
             mean = torch.mean(x, dim=image_axes, keepdim=True)  # (N, *range(dim))
             std = torch.std(x, dim=image_axes, keepdim=True)  # (N, *range(dim))
             x = (x - mean) / std  # axis should match & broadcast
 
         # Normalise minmax
-        elif mode is "minmax":
+        elif mode == "minmax":
             # get min/max across dims by flattening first
             min_in = x.flatten(start_dim=1, end_dim=-1).min(dim=1)[0].view(-1, *(1,)*dim)  # (N, (1,)*dim)
             max_in = x.flatten(start_dim=1, end_dim=-1).max(dim=1)[0].view(-1, *(1,)*dim)  # (N, (1,)*dim)
             x = min_out + (x - min_in) * (max_out - min_out) / (max_in - min_in + 1e-12)  # (!) multiple broadcasting)
 
         # Fixed ratio
-        elif mode is "fixed":
+        elif mode == "fixed":
             x = min_out + (x - min_in) * (max_out - min_out) / (max_in - min_in + 1e-12)
 
         else:
@@ -225,20 +225,20 @@ def normalise_intensity_channelwise(x,
         # todo: clipping not supported at the moment (requires Pytorch version of the np.percentile()
 
         # Normalise meanstd
-        if mode is "meanstd":
+        if mode == "meanstd":
             mean = torch.mean(x, dim=image_axes, keepdim=True)  # (N, *range(dim))
             std = torch.std(x, dim=image_axes, keepdim=True)  # (N, *range(dim))
             x = (x - mean) / std  # axis should match & broadcast
 
         # Normalise minmax
-        elif mode is "minmax":
+        elif mode == "minmax":
             # get min/max across dims by flattening first
             min_in = x.flatten(start_dim=1, end_dim=-1).min(dim=1)[0].view(-1, *(1,)*dim)  # (N, (1,)*dim)
             max_in = x.flatten(start_dim=1, end_dim=-1).max(dim=1)[0].view(-1, *(1,)*dim)  # (N, (1,)*dim)
             x = min_out + (x - min_in) * (max_out - min_out) / (max_in - min_in + 1e-12)  # (!) multiple broadcasting)
 
         # Fixed ratio
-        elif mode is "fixed":
+        elif mode == "fixed":
             x = min_out + (x - min_in) * (max_out - min_out) / (max_in - min_in + 1e-12)
 
         else:

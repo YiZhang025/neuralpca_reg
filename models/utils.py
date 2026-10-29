@@ -221,12 +221,14 @@ def get_datasets(hparams):
                                              limit_data=hparams.data.train_limit_data,
                                              batch_size=hparams.data.batch_size,
                                              transform=hparams.data.transform,
-
-
+                                             load_segmentation=getattr(hparams.data, 'load_segmentation', True),
+                                             fitting=getattr(hparams.data, 'fitting', False),
                                              )
         val_dataset = CardiacMR2DGroupwise(hparams.data.val_path,
                                            crop_size=hparams.data.crop_size_after_transform,
-                                            transform=False
+                                            transform=False,
+                                            load_segmentation=getattr(hparams.data, 'load_segmentation', True),
+                                            fitting=getattr(hparams.data, 'fitting', False)
                                            )
         
     elif hparams.data.name == 'molli_groupwise_oneshot':

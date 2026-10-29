@@ -1,5 +1,6 @@
 # @package _global_
 defaults:
+  - _self_
   - data: molli_groupwise
   - network: vm
   - mapping_network: t1mapping
@@ -23,6 +24,7 @@ hydra:
     dir: ${experiment_root}/${run_dir}
     subdir: ${hydra.job.override_dirname}/${now:%Y-%m-%d_%H-%M-%S}
   job:
+    chdir: false
     config:
       override_dirname:
         exclude_keys:
